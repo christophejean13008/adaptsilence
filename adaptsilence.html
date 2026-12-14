@@ -40,13 +40,18 @@ input[type=range]{width:260px;height:30px}
 .animal{position:absolute;transform:translate(-50%,-100%);text-align:center;transition:left 2.2s ease-in,opacity 1.2s,filter .5s;will-change:transform}
 .animal .e{display:block;line-height:1;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 4px #0004)}
 .animal.new .e{animation:appear 1.6s ease-out, bob 3s 1.6s ease-in-out infinite}
-.animal .q{position:absolute;left:50%;top:-0.55em;transform:translateX(-50%);font-size:.6em;color:#e03131;font-weight:900;text-shadow:0 0 6px #fff,0 0 12px #fff;animation:qpop .5s ease-out;font-family:Arial Black,Arial,sans-serif}
+.animal .ring{position:absolute;left:50%;top:50%;width:1.5em;height:1.5em;transform:translate(-50%,-56%);border:.09em solid #e03131;border-radius:50%;box-shadow:0 0 0 .03em #fff,0 0 18px #e03131;animation:ringpop .5s ease-out,ringpulse 1s .5s ease-in-out infinite;pointer-events:none}
+@keyframes ringpop{0%{transform:translate(-50%,-56%) scale(2.2);opacity:0}100%{transform:translate(-50%,-56%) scale(1);opacity:1}}
+@keyframes ringpulse{50%{transform:translate(-50%,-56%) scale(1.1)}}
+#leaving{position:absolute;inset:0;z-index:3;pointer-events:none}
+#animals{z-index:1}
+.animal .q{position:absolute;left:50%;top:-1em;transform:translateX(-50%);font-size:.6em;color:#e03131;font-weight:900;text-shadow:0 0 6px #fff,0 0 12px #fff;animation:qpop .5s ease-out;font-family:Arial Black,Arial,sans-serif}
 .animal.rare .e{filter:drop-shadow(0 0 14px gold) drop-shadow(0 6px 4px #0004)}
 .frozen .animal .e{animation-play-state:paused}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
 @keyframes appear{0%{transform:scale(0) translateY(40%);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes qpop{0%{transform:translateX(-50%) scale(0)}70%{transform:translateX(-50%) scale(1.4)}100%{transform:translateX(-50%) scale(1)}}
-#fx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#fx{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #fx.on{opacity:1}
 
 /* barre du haut */
@@ -122,6 +127,7 @@ input[type=range]{width:260px;height:30px}
   <div id="bg"></div>
   <div id="animals"></div>
   <canvas id="fx"></canvas>
+  <div id="leaving"></div>
   <div id="top">
     <div class="pill" id="status">🤫 Chut…</div>
     <div class="pill emo" id="count">0</div>
@@ -301,12 +307,14 @@ function spawn(){
 function flee(){
   const cand=onScreen.filter(a=>!a.leaving);if(!cand.length)return;
   const a=cand[Math.floor(Math.random()*cand.length)];a.leaving=true;
-  a.el.insertAdjacentHTML("beforeend",`<span class="q">?</span>`);
+  // l'animal passe au-dessus de la tempête, entouré, avec un « ! »
+  $("leaving").appendChild(a.el);
+  a.el.insertAdjacentHTML("beforeend",`<span class="ring"></span><span class="q">!</span>`);
   setTimeout(()=>{
     if(THEMES[S.theme].fx=="static"){a.el.style.opacity=0;a.el.style.filter="blur(8px)";}
     else{a.el.style.left=(a.x<innerWidth/2?-200:innerWidth+200)+"px";a.el.style.opacity=0;}
     setTimeout(()=>{a.el.remove();onScreen=onScreen.filter(o=>o!==a);updCount()},2300);
-  },1600);
+  },2200);
 }
 function updCount(){$("count").textContent=THEMES[S.theme].ic+" "+onScreen.filter(a=>!a.leaving).length}
 let toastT;function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),3000)}
@@ -373,7 +381,7 @@ $("startBtn").onclick=async()=>{
   if(!await startMic())return;
   if(actx.state=="suspended")actx.resume();
   $("setup").style.display="none";$("scene").style.display="block";
-  onScreen=[];$("animals").innerHTML="";parts=[];
+  onScreen=[];$("animals").innerHTML="";$("leaving").innerHTML="";parts=[];
   drawBg();sizeFx();
   noisy=false;setNoisy(false);$("toast").classList.remove("show");
   overT=calmAcc=totalCalm=0;nextSpawn=10+Math.random()*10;paused=false;$("pauseBtn").textContent="⏸";

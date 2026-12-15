@@ -153,7 +153,7 @@ label{font-size:2.2vh}
     <div class="grid" id="themeGrid"></div>
     <h2>… ou thème du moment</h2>
     <div class="grid" id="seasonGrid"></div>
-    <h2>… ou mode spécial <button class="small-btn" id="codeBtn" style="margin-left:1vw">🔑 Code</button><input id="codeIn" placeholder="code puis Entrée" style="display:none;font-size:2vh;width:12vw;margin-left:.5vw;padding:.4vh;border:.2vh solid #1d3b5e;border-radius:.8vh"></h2>
+    <h2>… ou mode spécial <button class="small-btn" id="codeBtn" style="margin-left:1vw">🔑 Code</button><input id="codeIn" placeholder="tapez le code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="display:none;font-size:2vh;width:12vw;margin-left:.5vw;padding:.4vh;border:.2vh solid #1d3b5e;border-radius:.8vh"></h2>
     <div class="grid"><div id="specialGrid" style="display:contents"></div><button id="startBtn" style="grid-column:span 3;margin:0">▶ Démarrer</button></div>
    </div>
    <div class="col">
@@ -631,11 +631,13 @@ $("codeBtn").onclick=()=>{
   if((S.codes||[]).length){cpmBoxDraw();$("cpmBox").style.display="flex";return}
   $("codeIn").style.display="inline-block";$("codeIn").focus();
 };
-$("codeIn").onkeydown=e=>{if(e.key!="Enter")return;
-  const c=e.target.value.trim().toLowerCase();
-  if(CLASSES[c]){S.codes=[...new Set([...(S.codes||[]),c])];S.cls=c;save();e.target.value="";e.target.style.display="none";cpmLoad();$("cpmBox").style.display="flex"}
-  else{e.target.value="";e.target.placeholder="Code inconnu"}};
-$("codeIn").onblur=e=>{setTimeout(()=>{e.target.style.display="none"},200)};
+// le code est reconnu dès qu'il est tapé (pas besoin de la touche Entrée, absente de certains claviers tactiles)
+function tryCode(el,final){const c=el.value.trim().toLowerCase();
+  if(!CLASSES[c]){if(final){el.value="";el.placeholder="Code inconnu"}return}
+  S.codes=[...new Set([...(S.codes||[]),c])];S.cls=c;save();el.value="";el.style.display="none";cpmLoad();$("cpmBox").style.display="flex"}
+$("codeIn").addEventListener("input",e=>tryCode(e.target,false));
+$("codeIn").onkeydown=e=>{if(e.key=="Enter")tryCode(e.target,true)};
+$("codeIn").onblur=e=>{setTimeout(()=>{if(!e.target.value)e.target.style.display="none"},400)};
 for(const k of ["classe","colere","contente"])$("f_"+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;
   await idbSet(S.cls+"_"+k,await shrink(f,k=="classe"?2600:1100));e.target.value="";await cpmLoad()};
 $("cpmToggle").onclick=()=>{S.cpm=!S.cpm;save();cpmBoxDraw();drawSetup()};

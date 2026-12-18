@@ -314,6 +314,17 @@ THEMES.aquarium={nom:"Poissons craintifs",ic:"🐟",special:1,fx:null,fxTxt:"Les
   a:[["🐠","Poisson tropical",""],["🐟","Poisson bleu",""],["🐡","Poisson-ballon",""],["🐠","Poisson rose","hue-rotate(300deg)"],["🐟","Poisson doré","hue-rotate(170deg) saturate(1.6)"],["🐠","Poisson violet","hue-rotate(230deg)"],["🐟","Poisson rouge","hue-rotate(140deg) saturate(1.8)"],["🐡","Poisson-ballon vert","hue-rotate(80deg)"],["🐠","Poisson émeraude","hue-rotate(110deg)"],["🐟","Poisson argenté","saturate(.2) brightness(1.2)"]],
   r:[["🦈","Requin",""],["🐡","Poisson-lune doré","hue-rotate(200deg) saturate(2)"],["🐠","Poisson arc-en-ciel","saturate(2.5) hue-rotate(40deg)"]]};
 function cat(t){return t.special?"special":t.saison?"season":"env"}
+/* Nom affiché : corrigé pour coller à l'emoji réellement visible ; null = dans le doute, on n'écrit rien */
+const NOM={"Renne":null,"Phacochère":"Sanglier","Gazelle":"Cerf","Poisson-clown":"Poisson tropical","Escargot de mer":"Escargot","Requin-baleine":"Baleine","Sirène":null,
+ "Planète bleue":"La Terre","Astéroïde":null,"Lune":"Pleine lune","Soucoupe":"Soucoupe volante","Galaxie spirale":"Voie lactée","Trou noir":null,"Pulsar":null,"Soleil géant":"Soleil",
+ "Petit mammifère":"Souris","Diplodocus":"Dinosaure à long cou","Tortue géante":"Tortue","Ankylosaure":null,"Insecte géant":"Criquet","Libellule":"Moustique","Amphibien":"Grenouille","Quetzalcoatlus":null,"Œuf de dinosaure":"Œuf",
+ "Rouge-gorge":"Oiseau","Ara":"Perroquet","Capucin":"Singe","Caméléon":"Lézard","Éléphant d'Asie":"Éléphant","Jaguar":"Léopard",
+ "Lemming":"Souris","Macareux":"Oiseau","Renard arctique":"Renard","Caribou":null,"Morse":"Phoque","Béluga":"Baleine","Lièvre arctique":"Lapin","Harfang":"Hibou","Omble":"Poisson","Loup arctique":"Loup","Eider":"Canard","Narval":"Baleine","Manchot égaré":"Manchot",
+ "Sucre d'orge":"Sucette","Pingouin":"Manchot","Ruban":"Nœud","Lièvre":"Lapin","Mésange":"Oiseau","Patin":"Patin à glace","Chevreuil":"Cerf","Chocolat chaud":"Boisson chaude","Loup blanc":"Loup","Montagne magique":"Montagne",
+ "Feuille morte":"Feuilles mortes","Chat noir":"Chat","Squelette":"Tête de mort","Crapaud":"Grenouille","Sorcière":null,
+ "Petit poussin":"Poussin","Agneau":"Mouton","Lapin de Pâques":"Lapin","Cloche de Pâques":"Cloche","Lunettes":"Lunettes de soleil","Surfeur":null,
+ "Poisson bleu":"Poisson","Poisson rose":null,"Poisson doré":null,"Poisson violet":null,"Poisson rouge":null,"Poisson-ballon vert":null,"Poisson émeraude":null,"Poisson argenté":null,"Poisson-lune doré":null,"Poisson arc-en-ciel":null};
+function nomVu(n){return n in NOM?NOM[n]:n}
 const GOALS=[["silence","🤫","Silence","aucun bruit",28],["chuchote","🙊","Chuchotements","travail individuel",48],["voix","🗣️","Voix basse","travail en binôme",66]];
 const RATES=[[20,"🐇 20 s","démo"],[60,"⚡ 1 min","animé"],[180,"🙂 3 min","normal"],[300,"🐢 5 min","détendu"]];
 const MODES=[["fuite","🏃","Fuite","un animal entouré s'en va"],["pause","⏸","Pause","tout attend le calme"]];
@@ -461,7 +472,7 @@ function spawn(){
   $("animals").appendChild(d);
   const a={x:p.x,y:p.y,el:d,nom,rare};onScreen.push(a);
   COLL[S.theme]=COLL[S.theme]||{};COLL[S.theme][nom]=(COLL[S.theme][nom]||0)+1;save();
-  toast((rare?"✨ Animal rare : ":"Un nouvel animal : ")+nom+" !");
+  toast(nomVu(nom)?(rare?"🌟 Rare : ":"✨ Nouveau : ")+nomVu(nom)+" !":(rare?"🌟 Une arrivée rare !":"✨ Une nouvelle arrivée !"));
   lastNew={a,t:performance.now()};
   updCount();
 }
@@ -482,10 +493,10 @@ let lastNew=null;
 function shy(a){
   starT=0;
   if(isAq()){if(a.hiding)return;a.el.classList.add("spin");setTimeout(()=>a.el.classList.remove("spin"),1200);
-    setTimeout(()=>hideFish(a,0),900);toast("Oh ! "+a.nom+" a eu peur et se cache…");return}
+    setTimeout(()=>hideFish(a,0),900);toast("Oh ! Il a eu peur et se cache…");return}
   if(a.leaving||!a.el.isConnected)return;a.leaving=true;updCount();
   a.el.classList.remove("new");a.el.classList.add("spin");
-  toast("Oh ! "+a.nom+" a eu peur…");
+  toast("Oh ! Il a eu peur…");
   setTimeout(()=>{
     a.el.style.left=(a.x<innerWidth/2?-200:innerWidth+200)+"px";a.el.style.opacity=0;
     setTimeout(()=>{a.el.remove();onScreen=onScreen.filter(o=>o!==a);updCount()},2300);
@@ -545,7 +556,7 @@ function spawnFish(quiet){
   $("animals").appendChild(d);
   const a={x,y,el:d,nom,rare,fish:1,size,spd:50+Math.random()*50};fishTarget(a);onScreen.push(a);
   if(!quiet){COLL.aquarium=COLL.aquarium||{};COLL.aquarium[nom]=(COLL.aquarium[nom]||0)+1;save();
-    toast((rare?"✨ Poisson rare : ":"Un nouveau poisson : ")+nom+" !");lastNew={a,t:performance.now()};}
+    toast(nomVu(nom)?(rare?"🌟 Rare : ":"✨ Nouveau : ")+nomVu(nom)+" !":(rare?"🌟 Un poisson rare !":"✨ Un nouveau poisson !"));lastNew={a,t:performance.now()};}
   updCount();
 }
 function hideFish(a,i){
@@ -820,7 +831,7 @@ function showColl(){
   const t=THEMES[S.theme];const c=COLL[S.theme]||{};
   $("collTitle").textContent="Collection – "+t.nom;
   $("collGrid").innerHTML=[...t.a.map(x=>[...x,0]),...t.r.map(x=>[...x,1])].map(([e,n,r])=>
-    `<div class="cit${c[n]?"":" no"}${r?" r":""}"><span class="e emo">${e}</span>${c[n]?n:"???"}${c[n]?"<b>× "+c[n]+"</b>":""}</div>`).join("");
+    `<div class="cit${c[n]?"":" no"}${r?" r":""}"><span class="e emo">${e}</span>${c[n]?(nomVu(n)||""):"???"}${c[n]?"<b>× "+c[n]+"</b>":""}</div>`).join("");
   $("coll").style.display="flex";
 }
 $("collBtn").onclick=showColl;$("collClose").onclick=()=>$("coll").style.display="none";
